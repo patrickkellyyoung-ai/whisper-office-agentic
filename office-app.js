@@ -318,6 +318,64 @@ export class OfficePage {
   exportDeliverable({ format }) {
     const fmt = String(format || "").toLowerCase();
     const slug = (this.state.doc.title || "whisper_office").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "deliverable";
+    if (fmt === "docx") {
+      const blocks = [
+        { type: "p", runs: [{ text: this.state.doc.title || "Untitled", bold: true, size: 18, font: "Calibri" }] },
+        ...String(this.state.doc.body || "").split("\n").map((line) => ({
+          type: "p",
+          runs: [{ text: line, bold: line.startsWith("#"), size: line.startsWith("#") ? 14 : 11, font: "Calibri" }],
+        })),
+      ];
+      if (typeof window !== "undefined" && window.WhisperDocx && window.WhisperZip) {
+        const bytes = window.WhisperDocx.write(blocks, null, window.WhisperZip);
+        const filename = `${slug}.docx`;
+        downloadBlob(filename, bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        this.state.lastExport = { format: "docx", filename, at: new Date().toISOString() };
+        this._save();
+        return { ok: true, format: "docx", filename, bytes: bytes.length };
+      }
+      return { ok: false, reason: "WhisperDocx binary writer not loaded.", field: "format" };
+    }
+    if (fmt === "pdf") {
+      const blocks = [
+        { type: "p", runs: [{ text: this.state.doc.title || "Untitled", bold: true, size: 16 }] },
+        ...String(this.state.doc.body || "").split("\n").map((line) => ({
+          type: "p",
+          runs: [{ text: line, size: 11 }],
+        })),
+      ];
+      if (typeof window !== "undefined" && window.WhisperDocx) {
+        const bytes = window.WhisperDocx.toPdf(blocks);
+        const filename = `${slug}.pdf`;
+        downloadBlob(filename, bytes, "application/pdf");
+        this.state.lastExport = { format: "pdf", filename, at: new Date().toISOString() };
+        this._save();
+        return { ok: true, format: "pdf", filename, bytes: bytes.length };
+      }
+      return { ok: false, reason: "WhisperDocx PDF writer not loaded.", field: "format" };
+    }
+    if (fmt === "pptx") {
+      if (typeof window !== "undefined" && window.WhisperPptx && window.WhisperZip) {
+        const mapped = this.state.slides.map((s, idx) => ({
+          layout: idx === 0 ? "title" : "content",
+          title: s.title,
+          body: (s.bullets || []).map((b) => "• " + b).join("\n"),
+          bg: "#0F172A",
+          fg: "#F8FAFC",
+          font: "Calibri",
+          size: 3.2,
+          bold: false,
+          trans: "fade",
+        }));
+        const bytes = window.WhisperPptx.write(mapped, { footer: "Whisper Office Suite — Open Agentic Web" }, window.WhisperZip);
+        const filename = `${slug}.pptx`;
+        downloadBlob(filename, bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        this.state.lastExport = { format: "pptx", filename, at: new Date().toISOString() };
+        this._save();
+        return { ok: true, format: "pptx", filename, bytes: bytes.length, slides: mapped.length };
+      }
+      return { ok: false, reason: "WhisperPptx binary writer not loaded.", field: "format" };
+    }
     if (fmt === "md") {
       const content = `# ${this.state.doc.title}\n\n${this.state.doc.body}\n`;
       const filename = `${slug}.md`;
@@ -362,7 +420,7 @@ export class OfficePage {
       this._save();
       return { ok: true, format: fmt, filename, slides: this.state.slides.length };
     }
-    return { ok: false, reason: `Unsupported format '${fmt}'. Use md, csv, or slides_html.`, field: "format" };
+    return { ok: false, reason: `Unsupported format '${fmt}'. Use docx, pdf, md, csv, or pptx.`, field: "format" };
   }
 
   resetWorkspace() {
@@ -394,9 +452,11 @@ export class OfficePage {
     }
 
     // Export & reset buttons
+    document.getElementById("btn-export-docx")?.addEventListener("click", () => this.exportDeliverable({ format: "docx" }));
+    document.getElementById("btn-export-pdf")?.addEventListener("click", () => this.exportDeliverable({ format: "pdf" }));
     document.getElementById("btn-export-md")?.addEventListener("click", () => this.exportDeliverable({ format: "md" }));
     document.getElementById("btn-export-csv")?.addEventListener("click", () => this.exportDeliverable({ format: "csv" }));
-    document.getElementById("btn-export-slides")?.addEventListener("click", () => this.exportDeliverable({ format: "slides_html" }));
+    document.getElementById("btn-export-pptx")?.addEventListener("click", () => this.exportDeliverable({ format: "pptx" }));
     document.getElementById("btn-add-slide")?.addEventListener("click", () => {
       this.addOrUpdateSlide({
         title: `Slide ${this.state.slides.length + 1}`,

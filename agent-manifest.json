@@ -28,11 +28,14 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://pricing-beacon-hub.github.io",
+    "https://deadline-desk-agent.pages.dev"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Runs 100% client-side in the visitor's browser with page-local site actions and deny-by-default private context."
+    "note": "Runs 100% client-side in the visitor's browser with page-local site actions, deny-by-default private context, and consent-gated cross-origin calls to Pricing Beacon and Deadline Desk."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

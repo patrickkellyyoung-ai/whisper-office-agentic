@@ -35,6 +35,8 @@
           <input id="doc-title" class="doc-title-input" aria-label="Document title" />
           <div class="bar-actions">
             <span id="doc-stats" class="badge">0 words</span>
+            <button id="btn-export-docx" class="btn-secondary">Export .docx</button>
+            <button id="btn-export-pdf" class="btn-secondary">Export .pdf</button>
             <button id="btn-export-md" class="btn-secondary">Export .md</button>
           </div>
         </div>
@@ -68,7 +70,7 @@
           <strong>Presentation Deck</strong>
           <div class="bar-actions">
             <button id="btn-add-slide" class="btn-secondary">+ Add Slide</button>
-            <button id="btn-export-slides" class="btn-secondary">Export Deck</button>
+            <button id="btn-export-pptx" class="btn-secondary">Export .pptx</button>
           </div>
         </div>
         <div class="slides-layout">
@@ -96,6 +98,9 @@
     </aside>
   </main>
 
+  <script src="./vendor/minizip.js"></script>
+  <script src="./vendor/docxio.js"></script>
+  <script src="./vendor/pptxwriter.js"></script>
   <script type="module" src="./office-app.js"></script>
   <script type="module" src="./site.js"></script>
 </body>
