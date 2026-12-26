@@ -376,6 +376,22 @@ export class OfficePage {
       }
       return { ok: false, reason: "WhisperPptx binary writer not loaded.", field: "format" };
     }
+    if (fmt === "xlsx") {
+      if (typeof window !== "undefined" && window.WhisperXlsx && window.WhisperZip) {
+        const bytes = window.WhisperXlsx.write(
+          this.state.sheet.name,
+          this.state.sheet.cells,
+          this.evaluatedSheet(),
+          window.WhisperZip
+        );
+        const filename = `${slug}_sheet.xlsx`;
+        downloadBlob(filename, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        this.state.lastExport = { format: "xlsx", filename, at: new Date().toISOString() };
+        this._save();
+        return { ok: true, format: "xlsx", filename, bytes: bytes.length };
+      }
+      return { ok: false, reason: "WhisperXlsx binary writer not loaded.", field: "format" };
+    }
     if (fmt === "md") {
       const content = `# ${this.state.doc.title}\n\n${this.state.doc.body}\n`;
       const filename = `${slug}.md`;
@@ -420,7 +436,7 @@ export class OfficePage {
       this._save();
       return { ok: true, format: fmt, filename, slides: this.state.slides.length };
     }
-    return { ok: false, reason: `Unsupported format '${fmt}'. Use docx, pdf, md, csv, or pptx.`, field: "format" };
+    return { ok: false, reason: `Unsupported format '${fmt}'. Use docx, pdf, md, xlsx, csv, or pptx.`, field: "format" };
   }
 
   resetWorkspace() {
@@ -455,6 +471,7 @@ export class OfficePage {
     document.getElementById("btn-export-docx")?.addEventListener("click", () => this.exportDeliverable({ format: "docx" }));
     document.getElementById("btn-export-pdf")?.addEventListener("click", () => this.exportDeliverable({ format: "pdf" }));
     document.getElementById("btn-export-md")?.addEventListener("click", () => this.exportDeliverable({ format: "md" }));
+    document.getElementById("btn-export-xlsx")?.addEventListener("click", () => this.exportDeliverable({ format: "xlsx" }));
     document.getElementById("btn-export-csv")?.addEventListener("click", () => this.exportDeliverable({ format: "csv" }));
     document.getElementById("btn-export-pptx")?.addEventListener("click", () => this.exportDeliverable({ format: "pptx" }));
     document.getElementById("btn-add-slide")?.addEventListener("click", () => {

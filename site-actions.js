@@ -118,14 +118,14 @@ class SiteActions {
   static exportDeliverableAction() {
     return {
       name: "export_deliverable",
-      description: "Download a real deliverable file directly from the browser workspace (docx, pdf, or md for Docs; csv for Sheets; pptx for Slides).",
+      description: "Download a real deliverable file directly from the browser workspace (docx, pdf, or md for Docs; xlsx or csv for Sheets; pptx for Slides).",
       effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         required: ["format"],
         properties: {
-          format: { type: "string", enum: ["docx", "pdf", "md", "csv", "pptx"] },
+          format: { type: "string", enum: ["docx", "pdf", "md", "xlsx", "csv", "pptx"] },
         },
       },
       execute: (args) => OfficeApp.page.exportDeliverable(args),
