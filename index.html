@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Whisper Office Suite — Open Agentic Web Studio</title>
+  <link rel="agent-manifest" href="./agent-manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">W</div>
+      <div>
+        <h1>Whisper Office Suite</h1>
+        <p class="subtitle">Open Agentic Web Studio &middot; 100% Browser-Native Docs, Sheets &amp; Slides</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Workspace tabs">
+      <button class="tab-btn active" data-tab-btn="docs">Docs</button>
+      <button class="tab-btn" data-tab-btn="sheets">Sheets</button>
+      <button class="tab-btn" data-tab-btn="slides">Slides</button>
+    </nav>
+    <div class="header-links">
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">Manifest JSON</a>
+      <a href="./whisper_office.network.json" target="_blank" rel="noopener">4-Agent Network</a>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <section class="workspace-pane" aria-label="Office workspace">
+      <!-- DOCS PANEL -->
+      <div class="panel" data-tab-panel="docs">
+        <div class="panel-bar">
+          <input id="doc-title" class="doc-title-input" aria-label="Document title" />
+          <div class="bar-actions">
+            <span id="doc-stats" class="badge">0 words</span>
+            <button id="btn-export-md" class="btn-secondary">Export .md</button>
+          </div>
+        </div>
+        <textarea id="doc-body" class="doc-editor" aria-label="Document content" spellcheck="true"></textarea>
+      </div>
+
+      <!-- SHEETS PANEL -->
+      <div class="panel" data-tab-panel="sheets" hidden>
+        <div class="panel-bar">
+          <div>
+            <strong id="sheet-title">Q1 Launch Budget</strong>
+            <span class="hint">Supports live formulas: =SUM(B2:B5), =AVERAGE(...), =MIN(...), =MAX(...), =B2-C2</span>
+          </div>
+          <div class="bar-actions">
+            <button id="btn-export-csv" class="btn-secondary">Export .csv</button>
+          </div>
+        </div>
+        <div class="sheet-wrap">
+          <table class="sheet-grid" aria-label="Spreadsheet grid">
+            <thead>
+              <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+            </thead>
+            <tbody id="sheet-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SLIDES PANEL -->
+      <div class="panel" data-tab-panel="slides" hidden>
+        <div class="panel-bar">
+          <strong>Presentation Deck</strong>
+          <div class="bar-actions">
+            <button id="btn-add-slide" class="btn-secondary">+ Add Slide</button>
+            <button id="btn-export-slides" class="btn-secondary">Export Deck</button>
+          </div>
+        </div>
+        <div class="slides-layout">
+          <aside id="slide-list" class="slide-list"></aside>
+          <article id="slide-stage" class="slide-stage"></article>
+        </div>
+      </div>
+    </section>
+
+    <aside class="agent-pane" aria-label="Open Agentic Assistant">
+      <div class="agent-header">
+        <div>
+          <h2>4-Agent Office Network</h2>
+          <p id="assistant-status" class="agent-status">Booting Open Agentic Web browser runtime…</p>
+        </div>
+        <span class="pill">MVP 0.3</span>
+      </div>
+      <div class="agent-roster">
+        <span class="chip">office_concierge</span>
+        <span class="chip">doc_writer</span>
+        <span class="chip">sheet_analyst</span>
+        <span class="chip">slide_designer</span>
+      </div>
+      <div id="agent-app" class="agent-mount"></div>
+    </aside>
+  </main>
+
+  <script type="module" src="./office-app.js"></script>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

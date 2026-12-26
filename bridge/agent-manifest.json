@@ -1,0 +1,14 @@
+{
+  "brand": "Whisper Office Suite Bridge",
+  "networks": [
+    {
+      "name": "whisper_office",
+      "front_man": "office_concierge",
+      "hocon": "../whisper_office.network.json"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "agentTools": []
+  }
+}

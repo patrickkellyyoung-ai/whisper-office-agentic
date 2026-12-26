@@ -1,0 +1,87 @@
+{
+  "brand": "Whisper Office Suite — Open Agentic Studio",
+  "networks": [
+    {
+      "name": "whisper_office",
+      "front_man": "office_concierge",
+      "hocon": "./whisper_office.network.json",
+      "description": "Browser-native Open Agentic Office Suite (Docs, Sheets with live formulas, and Slides) driven by a 4-agent specialist network with local-first privacy and real file export.",
+      "tags": [
+        "agentified-website",
+        "office-suite",
+        "productivity",
+        "docs",
+        "sheets",
+        "slides"
+      ],
+      "sample_queries": [
+        "Summarize the current workspace across Docs, Sheets, and Slides.",
+        "Draft an executive project proposal in Docs and switch to the Docs tab.",
+        "Build a Q1 budget table in Sheets with a =SUM(B2:B5) total formula.",
+        "Create a 3-slide product launch deck in Slides based on the current document and budget.",
+        "Export the active deliverable as Markdown or CSV."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Runs 100% client-side in the visitor's browser with page-local site actions and deny-by-default private context."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "whisper_office",
+    "front_man": "office_concierge",
+    "available": false,
+    "reason": "Static GitHub Pages bundle; browser-native runtime executes all agents and site actions client-side."
+  },
+  "theme": {
+    "primary": "#6366f1"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "whisper_office",
+        "front_man": "office_concierge",
+        "aliases": [
+          "whisper_office",
+          "office_concierge"
+        ],
+        "url": "whisper_office"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_workspace_state",
+      "update_document",
+      "set_sheet_cells",
+      "add_or_update_slide",
+      "switch_tab",
+      "export_deliverable",
+      "reset_workspace"
+    ]
+  }
+}
