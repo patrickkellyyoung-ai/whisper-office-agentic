@@ -327,7 +327,7 @@ export class OfficePage {
         })),
       ];
       if (typeof window !== "undefined" && window.WhisperDocx && window.WhisperZip) {
-        const bytes = window.WhisperDocx.write(blocks, null, window.WhisperZip);
+        const bytes = window.WhisperDocx.write(blocks, window.WhisperZip);
         const filename = `${slug}.docx`;
         downloadBlob(filename, bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
         this.state.lastExport = { format: "docx", filename, at: new Date().toISOString() };
