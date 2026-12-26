@@ -112,6 +112,22 @@ body {
   text-decoration: underline;
 }
 
+.btn-subtle {
+  border: 1px solid #2b3c66;
+  background: #15203d;
+  color: #cbd5e1;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-subtle:hover {
+  background: #1f2e57;
+  color: #ffffff;
+}
+
 .btn-agent-toggle {
   border: 1px solid #3b4f85;
   background: #1b284d;

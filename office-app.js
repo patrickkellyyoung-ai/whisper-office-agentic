@@ -119,6 +119,15 @@ export class WhisperOfficeStore {
     const sdoc = this._doc();
     if (!sdoc) return;
 
+    // Inject the unified Executive Studio Pro stylesheet into suite.html
+    if (!sdoc.getElementById("whisper-suite-pro-css")) {
+      const link = sdoc.createElement("link");
+      link.id = "whisper-suite-pro-css";
+      link.rel = "stylesheet";
+      link.href = "./suite-pro.css";
+      sdoc.head.appendChild(link);
+    }
+
     // Sync topbar buttons whenever user clicks a tab inside suite.html
     sdoc.querySelectorAll("[data-tab]").forEach((btn) => {
       if (btn.dataset.agenticBound) return;
@@ -166,21 +175,15 @@ export class WhisperOfficeStore {
       if (nameEl?.value) name = nameEl.value.trim();
       const grid = sdoc.getElementById("sheet-grid");
       if (grid) {
-        const rows = grid.querySelectorAll("tr");
-        rows.forEach((tr, rIdx) => {
-          if (rIdx === 0) return; // header row
-          const inputs = tr.querySelectorAll("input");
-          inputs.forEach((inp, cIdx) => {
-            const col = String.fromCharCode(65 + cIdx);
-            const ref = `${col}${rIdx}`;
-            const raw = inp.dataset?.expr ?? inp.dataset?.raw ?? inp.value ?? "";
-            const shown = inp.value ?? "";
-            if (String(raw).trim() !== "" || String(shown).trim() !== "") {
-              cells[ref] = String(raw);
-              const num = Number(shown);
-              evaluated[ref] = shown !== "" && Number.isFinite(num) ? num : shown;
-            }
-          });
+        grid.querySelectorAll("input").forEach((inp) => {
+          const ref = (inp.placeholder || "").trim().toUpperCase();
+          if (!/^[A-Z]+\d+$/.test(ref)) return;
+          const raw = inp.value ?? "";
+          if (String(raw).trim() !== "") {
+            cells[ref] = String(raw);
+            const num = Number(raw);
+            evaluated[ref] = Number.isFinite(num) ? num : raw;
+          }
         });
       }
     }
@@ -292,15 +295,10 @@ export class WhisperOfficeStore {
     const grid = sdoc.getElementById("sheet-grid");
     const applied = [];
     if (grid) {
-      const rows = grid.querySelectorAll("tr");
       for (const item of updates) {
         const ref = String(item?.cell || "").trim().toUpperCase();
-        const m = /^([A-Z])(\d+)$/.exec(ref);
-        if (!m) continue;
-        const cIdx = m[1].charCodeAt(0) - 65;
-        const rIdx = parseInt(m[2], 10);
-        const tr = rows[rIdx];
-        const inp = tr?.querySelectorAll("input")?.[cIdx];
+        if (!/^[A-Z]+\d+$/.test(ref)) continue;
+        const inp = grid.querySelector(`input[placeholder="${ref}"]`);
         if (inp) {
           const val = item.value === null || item.value === undefined ? "" : String(item.value);
           inp.value = val;
@@ -454,6 +452,15 @@ export class WhisperOfficeStore {
 
     document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
       btn.addEventListener("click", () => this.switchTab(btn.dataset.tabBtn));
+    });
+
+    document.getElementById("btn-print-view")?.addEventListener("click", () => {
+      const sdoc = this._doc();
+      if (sdoc?.getElementById("print-btn")) {
+        sdoc.getElementById("print-btn").click();
+      } else {
+        window.print();
+      }
     });
 
     const toggleBtn = document.getElementById("btn-toggle-agent");
